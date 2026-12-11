@@ -34,7 +34,7 @@ export const BROKER_NAV: NavItem[] = [
   { href: "/painel", label: "Visão geral", icon: Home, exact: true },
   { href: "/painel/anuncios", label: "Meus anúncios", icon: FileText, exact: true },
   { href: "/painel/anuncios/novo", label: "Novo anúncio", icon: PlusCircle },
-  { href: "/painel/leads", label: "Leads e mensagens", icon: Users, badgeKey: "leads" },
+  { href: "/painel/leads", label: "Leads", icon: Users, badgeKey: "leads" },
   { href: "/painel/agenda", label: "Agenda de visitas", icon: CalendarDays, badgeKey: "visits" },
   { href: "/painel/vitrine", label: "Vitrine", icon: Store },
   { href: "/painel/regioes", label: "Regiões atendidas", icon: MapPin },
@@ -66,16 +66,15 @@ export const ACCOUNT_NAV: NavItem[] = [
 
 export const NAV_SETS = { broker: BROKER_NAV, admin: ADMIN_NAV, account: ACCOUNT_NAV } as const;
 
-export function AppSidebar({
-  variant,
-  badges = {},
-  footer,
-}: {
-  variant: keyof typeof NAV_SETS;
-  badges?: Record<string, number>;
-  footer?: ReactNode;
-}) {
-  const pathname = usePathname();
+type SidebarProps = { variant: keyof typeof NAV_SETS; badges?: Record<string, number>; footer?: ReactNode };
+
+/** Sidebar que marca o item ativo pela URL. Use dentro de <Suspense>. */
+export function AppSidebar(props: SidebarProps) {
+  return <SidebarView {...props} pathname={usePathname()} />;
+}
+
+/** Versão sem leitura de URL (fallback de <Suspense> no shell estático). */
+export function SidebarView({ variant, badges = {}, footer, pathname = "" }: SidebarProps & { pathname?: string }) {
   const dark = variant === "admin";
   const items = NAV_SETS[variant];
   const label = variant === "broker" ? "Espaço do corretor" : variant === "account" ? "Minha conta" : null;
@@ -128,6 +127,44 @@ export function AppSidebar({
       </nav>
       {footer && <div className="p-4">{footer}</div>}
     </aside>
+  );
+}
+
+/** Navegação horizontal para telas menores que lg (a sidebar fica oculta). */
+export function MobileNav(props: { variant: keyof typeof NAV_SETS; badges?: Record<string, number> }) {
+  return <MobileNavView {...props} pathname={usePathname()} />;
+}
+
+export function MobileNavView({
+  variant,
+  badges = {},
+  pathname = "",
+}: {
+  variant: keyof typeof NAV_SETS;
+  badges?: Record<string, number>;
+  pathname?: string;
+}) {
+  return (
+    <nav aria-label="Menu" className="flex gap-2 overflow-x-auto border-b border-line bg-white px-4 py-2 lg:hidden">
+      {NAV_SETS[variant].map((it) => {
+        const active = it.exact ? pathname === it.href : pathname === it.href || pathname.startsWith(it.href + "/");
+        const badge = it.badgeKey ? badges[it.badgeKey] : undefined;
+        return (
+          <Link
+            key={it.href}
+            href={it.href}
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-sm",
+              active ? "border-amber bg-cream font-semibold" : "border-line text-ink",
+            )}
+          >
+            {it.label}
+            {badge ? <span className="rounded-full bg-amber px-1.5 text-xs font-bold">{badge}</span> : null}
+          </Link>
+        );
+      })}
+    </nav>
   );
 }
 

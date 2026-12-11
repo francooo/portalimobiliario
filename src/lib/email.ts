@@ -26,6 +26,11 @@ export async function sendEmail({ to, subject, html }: { to: string; subject: st
   return { ok: res.ok };
 }
 
+/** Escapa conteúdo digitado por usuários antes de pôr em HTML de e-mail. */
+export function escapeHtml(v: string) {
+  return v.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+}
+
 export function siteUrl(path = "") {
   const base = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
   return base.replace(/\/$/, "") + path;

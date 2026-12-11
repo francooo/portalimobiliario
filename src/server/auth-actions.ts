@@ -6,9 +6,10 @@ import { and, count, eq, gt, inArray, isNull } from "drizzle-orm";
 import { AuthError } from "next-auth";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { passwordSchema } from "@/lib/validation";
 import { homeForRole, signIn, signOut } from "@/auth";
 import { db, schema } from "@/db";
-import { emailLayout, sendEmail, siteUrl } from "@/lib/email";
+import { emailLayout, escapeHtml, sendEmail, siteUrl } from "@/lib/email";
 import { slugify } from "@/lib/utils";
 
 export type FormState = {
@@ -18,12 +19,6 @@ export type FormState = {
 };
 
 const sha256 = (v: string) => createHash("sha256").update(v).digest("hex");
-
-const passwordSchema = z
-  .string()
-  .min(8, "Mínimo de 8 caracteres")
-  .regex(/[A-Za-z]/, "Inclua ao menos uma letra")
-  .regex(/\d/, "Inclua ao menos um número");
 
 /** Evita open redirect: só aceita caminhos internos. */
 function safeNext(next: FormDataEntryValue | null) {
@@ -102,7 +97,7 @@ export async function requestPasswordResetAction(_: FormState, form: FormData): 
     subject: "Criar nova senha — AF Soluções Imobiliárias",
     html: emailLayout(
       "Criar nova senha",
-      `<p>Olá, ${user.name.split(" ")[0]}. Recebemos um pedido para redefinir sua senha.</p>
+      `<p>Olá, ${escapeHtml(user.name.split(" ")[0] ?? "")}. Recebemos um pedido para redefinir sua senha.</p>
        <p><a href="${link}" style="display:inline-block;background:#F5B301;color:#262626;padding:12px 20px;border-radius:8px;font-weight:600;text-decoration:none">Criar nova senha</a></p>
        <p style="color:#6B6B6B;font-size:13px">O link expira em ${RESET_TTL_MIN} minutos. Se não foi você, ignore este e-mail.</p>`,
     ),

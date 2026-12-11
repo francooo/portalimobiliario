@@ -1,6 +1,7 @@
 import { relations } from "drizzle-orm";
 import {
   boolean,
+  customType,
   date,
   index,
   integer,
@@ -67,6 +68,17 @@ const timestamps = {
     .$onUpdate(() => new Date()),
 };
 
+/* ============ Arquivos (armazenados no próprio Postgres) ============ */
+/** bytea trafega como texto hex ("\\x…") no driver HTTP do Neon. */
+const bytea = customType<{ data: Buffer; driverData: string }>({
+  dataType: () => "bytea",
+  toDriver: (v) => `\\x${v.toString("hex")}`,
+  fromDriver: (v: unknown) => {
+    if (typeof v === "string") return Buffer.from(v.startsWith("\\x") ? v.slice(2) : v, "hex");
+    return Buffer.from(v as Uint8Array);
+  },
+});
+
 /* ============ Usuários e Auth.js ============ */
 export const users = pgTable("users", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -117,6 +129,29 @@ export const passwordResetTokens = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("prt_user_idx").on(t.userId, t.createdAt)],
+);
+
+/**
+ * Fotos, logos e documentos. visibility "public" é servida em /api/media/[id];
+ * "private" (documentos de locação) só por rota com checagem de acesso.
+ */
+export const media = pgTable(
+  "media",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ownerId: uuid("owner_id").references(() => users.id, { onDelete: "set null" }),
+    kind: text("kind").notNull(), // foto | logo | avatar | documento
+    visibility: text("visibility").notNull().default("public"),
+    mime: text("mime").notNull(),
+    size: integer("size").notNull(),
+    width: integer("width"),
+    height: integer("height"),
+    sha256: text("sha256").notNull(),
+    fileName: text("file_name"),
+    data: bytea("data").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("media_owner_idx").on(t.ownerId, t.createdAt)],
 );
 
 /* ============ Corretores e regiões ============ */
@@ -237,6 +272,9 @@ export const propertyPhotos = pgTable(
       .notNull()
       .references(() => properties.id, { onDelete: "cascade" }),
     url: text("url").notNull(),
+    mediaId: uuid("media_id").references(() => media.id, { onDelete: "set null" }),
+    width: integer("width"),
+    height: integer("height"),
     alt: text("alt"),
     position: integer("position").notNull().default(0), // 0 = capa
   },
@@ -486,7 +524,8 @@ export const rentalDocuments = pgTable("rental_documents", {
     .references(() => rentalApplications.id, { onDelete: "cascade" }),
   kind: text("kind").notNull(), // identidade | renda | endereco
   fileName: text("file_name"),
-  blobPath: text("blob_path"), // privado: nunca expor URL direta
+  blobPath: text("blob_path"), // legado; usar mediaId
+  mediaId: uuid("media_id").references(() => media.id, { onDelete: "set null" }), // privado: nunca expor URL direta
   status: documentStatusEnum("status").notNull().default("pendente"),
   uploadedAt: timestamp("uploaded_at", { withTimezone: true }),
 });

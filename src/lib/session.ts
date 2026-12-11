@@ -1,11 +1,13 @@
 import "server-only";
 import { eq } from "drizzle-orm";
+import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import { auth, homeForRole, type Role } from "@/auth";
 import { db, schema } from "@/db";
 
 /** Usuário da sessão ou null. Lê cookies: use dentro de <Suspense>. */
 export async function getSessionUser() {
+  await io(); // Auth.js gera valores aleatórios: fica fora do shell estático
   const session = await auth();
   return session?.user ?? null;
 }

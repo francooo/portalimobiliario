@@ -52,7 +52,7 @@ export type SearchFilters = {
 const published = eq(s.properties.status, "publicado");
 
 /* ============ Helpers ============ */
-async function attachCovers<T extends { id: string }>(rows: T[]) {
+export async function attachCovers<T extends { id: string }>(rows: T[]) {
   if (!rows.length) return new Map<string, { url: string; alt: string | null }>();
   const photos = await db
     .select({ propertyId: s.propertyPhotos.propertyId, url: s.propertyPhotos.url, alt: s.propertyPhotos.alt, position: s.propertyPhotos.position })

@@ -1,6 +1,6 @@
 import { Bell, LogOut, Search } from "lucide-react";
 import { Suspense, type ReactNode } from "react";
-import { AppSidebar, NAV_SETS } from "@/components/app/app-sidebar";
+import { AppSidebar, MobileNav, MobileNavView, NAV_SETS, SidebarView } from "@/components/app/app-sidebar";
 import { Avatar } from "@/components/ui/misc";
 import { getSessionUser } from "@/lib/session";
 import { logoutAction } from "@/server/auth-actions";
@@ -40,6 +40,7 @@ export function AppShell({
   children,
   sidebarFooter,
   sidebar,
+  mobileNav,
   searchPlaceholder = "Buscar imóveis, leads ou mensagens…",
 }: {
   variant: keyof typeof NAV_SETS;
@@ -47,11 +48,17 @@ export function AppShell({
   sidebarFooter?: ReactNode;
   /** Substitui a sidebar padrão (ex.: versão com contadores carregados do banco). */
   sidebar?: ReactNode;
+  /** Substitui o menu horizontal do celular (ex.: com contadores). */
+  mobileNav?: ReactNode;
   searchPlaceholder?: string;
 }) {
   return (
     <div className="flex min-h-screen bg-paper">
-      {sidebar ?? <AppSidebar variant={variant} footer={sidebarFooter} />}
+      {sidebar ?? (
+        <Suspense fallback={<SidebarView variant={variant} footer={sidebarFooter} />}>
+          <AppSidebar variant={variant} footer={sidebarFooter} />
+        </Suspense>
+      )}
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 flex h-[72px] items-center gap-6 border-b border-line bg-white/95 px-6 backdrop-blur lg:px-8">
           <form className="relative max-w-md flex-1" action={variant === "admin" ? "/admin/anuncios" : variant === "broker" ? "/painel/anuncios" : "/busca"}>
@@ -64,6 +71,11 @@ export function AppShell({
             </Suspense>
           </div>
         </header>
+        {mobileNav ?? (
+          <Suspense fallback={<MobileNavView variant={variant} />}>
+            <MobileNav variant={variant} />
+          </Suspense>
+        )}
         <main className="flex-1 px-6 py-8 lg:px-8">{children}</main>
       </div>
     </div>
