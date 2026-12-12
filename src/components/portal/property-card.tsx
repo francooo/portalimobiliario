@@ -17,7 +17,7 @@ function Price({ p, className }: { p: PropertyCardData; className?: string }) {
   );
 }
 
-function Photo({ p, height, badge }: { p: PropertyCardData; height: string; badge?: "Destaque" | "Novo" | null }) {
+function Photo({ p, height, badge, favorited }: { p: PropertyCardData; height: string; badge?: "Destaque" | "Novo" | null; favorited?: boolean }) {
   return (
     <div className={cn("relative overflow-hidden bg-paper", height)}>
       {p.cover && (
@@ -28,7 +28,7 @@ function Photo({ p, height, badge }: { p: PropertyCardData; height: string; badg
           {badge}
         </Badge>
       )}
-      <FavoriteButton propertyId={p.id} className="absolute top-3 right-3" />
+      <FavoriteButton propertyId={p.id} initial={favorited} className="absolute top-3 right-3" />
     </div>
   );
 }
@@ -39,7 +39,7 @@ function Photo({ p, height, badge }: { p: PropertyCardData; height: string; badg
  * - result:    grade de resultados da busca
  * - showcase:  vitrine do corretor ("Ver detalhes →")
  */
-export function PropertyCard({ p, variant = "result" }: { p: PropertyCardData; variant?: "highlight" | "result" | "showcase" }) {
+export function PropertyCard({ p, variant = "result", favorited }: { p: PropertyCardData; variant?: "highlight" | "result" | "showcase"; favorited?: boolean }) {
   const href = propertyHref(p);
   const location = `${p.neighborhood}, ${p.city}`;
   const short = `${typeLabel(p.type)} ${p.bedrooms ? `${p.bedrooms} quarto${p.bedrooms > 1 ? "s" : ""}` : ""}`.trim();
@@ -47,7 +47,7 @@ export function PropertyCard({ p, variant = "result" }: { p: PropertyCardData; v
   if (variant === "highlight") {
     return (
       <Link href={href} className="group card block overflow-hidden">
-        <Photo p={p} height="h-40" badge="Destaque" />
+        <Photo p={p} height="h-40" badge="Destaque" favorited={favorited} />
         <div className="space-y-1 p-4">
           <p className="font-semibold">{short}</p>
           <p className="flex items-center gap-1 text-sm text-muted">
@@ -69,7 +69,7 @@ export function PropertyCard({ p, variant = "result" }: { p: PropertyCardData; v
   if (variant === "showcase") {
     return (
       <Link href={href} className="group card block overflow-hidden">
-        <Photo p={p} height="h-44" />
+        <Photo p={p} height="h-44" favorited={favorited} />
         <div className="space-y-1 p-4">
           <Price p={p} />
           <p className="text-sm">
@@ -86,7 +86,7 @@ export function PropertyCard({ p, variant = "result" }: { p: PropertyCardData; v
 
   return (
     <Link href={href} className="group card block overflow-hidden">
-      <Photo p={p} height="h-48" badge={p.isNew ? "Novo" : p.featured ? "Destaque" : null} />
+      <Photo p={p} height="h-48" badge={p.isNew ? "Novo" : p.featured ? "Destaque" : null} favorited={favorited} />
       <div className="space-y-1.5 p-4">
         <Price p={p} />
         <p className="font-medium">

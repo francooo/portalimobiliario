@@ -9,14 +9,19 @@ const pctDelta = (cur: number, prev: number) => (prev > 0 ? Math.round(((cur - p
 
 /* ============ Contadores da sidebar ============ */
 export async function getBrokerBadges(brokerId: string) {
-  const [[l], [v]] = await Promise.all([
+  const [[l], [v], [a]] = await Promise.all([
     db.select({ n: count() }).from(s.leads).where(and(eq(s.leads.brokerId, brokerId), eq(s.leads.status, "novo"))),
     db
       .select({ n: count() })
       .from(s.visits)
       .where(and(eq(s.visits.brokerId, brokerId), eq(s.visits.status, "solicitacao"), gte(s.visits.startsAt, new Date()))),
+    db
+      .select({ n: count() })
+      .from(s.rentalApplications)
+      .innerJoin(s.properties, eq(s.properties.id, s.rentalApplications.propertyId))
+      .where(and(eq(s.properties.brokerId, brokerId), eq(s.rentalApplications.status, "em_analise"))),
   ]);
-  return { leads: l?.n ?? 0, visits: v?.n ?? 0 };
+  return { leads: l?.n ?? 0, visits: v?.n ?? 0, applications: a?.n ?? 0 };
 }
 
 /* ============ Tela 08 — Visão geral ============ */

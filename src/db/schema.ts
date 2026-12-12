@@ -358,18 +358,20 @@ export const favorites = pgTable(
   (t) => [primaryKey({ columns: [t.userId, t.propertyId] })],
 );
 
-export type SearchFilters = {
+/** Filtros de uma busca salva (mesmos nomes da URL da busca; ver src/lib/saved-search.ts). */
+export type SavedFilters = {
   purpose?: "venda" | "aluguel";
   types?: string[];
-  city?: string;
-  neighborhood?: string;
+  region?: string; // slug do bairro
+  regionName?: string; // "Pinheiros, São Paulo" (só para exibição)
   q?: string;
-  priceMin?: number;
-  priceMax?: number;
-  bedrooms?: number;
-  parking?: number;
-  areaMin?: number;
-  amenities?: string[];
+  min?: number;
+  max?: number;
+  quartos?: number;
+  vagas?: number;
+  area?: number;
+  comod?: string[];
+  launch?: boolean;
 };
 
 export const savedSearches = pgTable("saved_searches", {
@@ -378,12 +380,12 @@ export const savedSearches = pgTable("saved_searches", {
     .notNull()
     .references(() => users.id, { onDelete: "cascade" }),
   name: text("name").notNull(),
-  filters: jsonb("filters").$type<SearchFilters>().notNull(),
+  filters: jsonb("filters").$type<SavedFilters>().notNull(),
   frequency: alertFrequencyEnum("frequency").notNull().default("imediata"),
   lastAlertAt: timestamp("last_alert_at", { withTimezone: true }),
   lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
   ...timestamps,
-});
+}, (t) => [index("saved_searches_user_idx").on(t.userId)]);
 
 export const notificationPrefs = pgTable("notification_prefs", {
   userId: uuid("user_id")
@@ -514,8 +516,10 @@ export const rentalApplications = pgTable("rental_applications", {
   message: text("message"),
   decisionReason: text("decision_reason"),
   submittedAt: timestamp("submitted_at", { withTimezone: true }),
+  decidedAt: timestamp("decided_at", { withTimezone: true }), // base do prazo de retenção dos documentos
+  documentsPurgedAt: timestamp("documents_purged_at", { withTimezone: true }),
   ...timestamps,
-});
+}, (t) => [index("rental_app_user_idx").on(t.userId), index("rental_app_property_idx").on(t.propertyId)]);
 
 export const rentalDocuments = pgTable("rental_documents", {
   id: serial("id").primaryKey(),
@@ -527,8 +531,9 @@ export const rentalDocuments = pgTable("rental_documents", {
   blobPath: text("blob_path"), // legado; usar mediaId
   mediaId: uuid("media_id").references(() => media.id, { onDelete: "set null" }), // privado: nunca expor URL direta
   status: documentStatusEnum("status").notNull().default("pendente"),
+  note: text("note"), // motivo quando o anunciante pede outro arquivo
   uploadedAt: timestamp("uploaded_at", { withTimezone: true }),
-});
+}, (t) => [uniqueIndex("rental_doc_kind_uq").on(t.applicationId, t.kind)]);
 
 /* ============ Planejador de custos ============ */
 export const costRules = pgTable("cost_rules", {

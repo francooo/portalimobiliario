@@ -36,6 +36,7 @@ export const BROKER_NAV: NavItem[] = [
   { href: "/painel/anuncios/novo", label: "Novo anúncio", icon: PlusCircle },
   { href: "/painel/leads", label: "Leads", icon: Users, badgeKey: "leads" },
   { href: "/painel/agenda", label: "Agenda de visitas", icon: CalendarDays, badgeKey: "visits" },
+  { href: "/painel/candidaturas", label: "Candidaturas", icon: KeyRound, badgeKey: "applications" },
   { href: "/painel/vitrine", label: "Vitrine", icon: Store },
   { href: "/painel/regioes", label: "Regiões atendidas", icon: MapPin },
   { href: "/painel/plano", label: "Plano e cobrança", icon: CreditCard },

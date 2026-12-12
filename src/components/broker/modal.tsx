@@ -16,7 +16,7 @@ export function Modal({
   trigger: ReactNode;
   title: string;
   children: ReactNode;
-  triggerVariant?: "primary" | "outline" | "secondary" | "ghost";
+  triggerVariant?: "primary" | "outline" | "secondary" | "ghost" | "link";
   triggerClassName?: string;
   block?: boolean;
 }) {

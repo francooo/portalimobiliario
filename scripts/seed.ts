@@ -212,9 +212,9 @@ async function main() {
   await db.insert(s.favorites).values([{ userId: camila!.id, propertyId: vm.id }, { userId: camila!.id, propertyId: pin.id }]);
   await db.insert(s.notificationPrefs).values({ userId: camila!.id });
   await db.insert(s.savedSearches).values([
-    { userId: camila!.id, name: "Apartamentos em Vila Madalena", filters: { purpose: "venda", types: ["apartamento"], neighborhood: "Vila Madalena", city: "São Paulo", bedrooms: 2, priceMin: 700000, priceMax: 1200000 }, frequency: "imediata", lastSeenAt: days(3) },
-    { userId: camila!.id, name: "Apartamentos em Pinheiros", filters: { purpose: "venda", types: ["apartamento"], neighborhood: "Pinheiros", city: "São Paulo", bedrooms: 2, priceMin: 600000, priceMax: 1000000 }, frequency: "diaria", lastSeenAt: days(7) },
-    { userId: camila!.id, name: "Imóveis para alugar em Moema", filters: { purpose: "aluguel", neighborhood: "Moema", city: "São Paulo", bedrooms: 2, priceMin: 4000, priceMax: 8000 }, frequency: "pausada" },
+    { userId: camila!.id, name: "Apartamentos em Vila Madalena", filters: { purpose: "venda", types: ["apartamento"], region: "vila-madalena", regionName: "Vila Madalena, São Paulo", quartos: 2, min: 700000, max: 1200000 }, frequency: "imediata", lastSeenAt: days(3) },
+    { userId: camila!.id, name: "Apartamentos em Pinheiros", filters: { purpose: "venda", types: ["apartamento"], region: "pinheiros", regionName: "Pinheiros, São Paulo", quartos: 2, min: 600000, max: 1000000 }, frequency: "diaria", lastSeenAt: days(7) },
+    { userId: camila!.id, name: "Imóveis para alugar em Moema", filters: { purpose: "aluguel", region: "moema", regionName: "Moema, São Paulo", quartos: 2, min: 4000, max: 8000 }, frequency: "pausada" },
   ]);
 
   const rentProp = inserted[5]!;

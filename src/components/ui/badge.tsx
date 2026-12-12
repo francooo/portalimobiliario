@@ -52,9 +52,16 @@ const STATUS: Record<string, { label: string; tone: VariantProps<typeof badgeVar
   em_atendimento: { label: "Em atendimento", tone: "info" },
   ganho: { label: "Ganho", tone: "success" },
   perdido: { label: "Perdido", tone: "neutral" },
+  // candidaturas de locação (prefixo evita conflito com anúncios)
+  app_rascunho: { label: "Rascunho", tone: "neutral" },
+  app_em_analise: { label: "Em análise", tone: "info" },
+  app_aprovada: { label: "Aprovada", tone: "success" },
+  app_recusada: { label: "Recusada", tone: "danger" },
+  app_cancelada: { label: "Cancelada", tone: "neutral" },
   // documentos
   recebido: { label: "Recebido", tone: "success" },
   pendente: { label: "Pendente", tone: "cream" },
+  doc_recusado: { label: "Envie outro", tone: "danger" },
 };
 
 export function StatusBadge({ status, className }: { status: string; className?: string }) {

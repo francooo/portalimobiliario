@@ -1,7 +1,8 @@
 import "server-only";
-import { and, asc, count, desc, eq, gte, ilike, inArray, lte, ne, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, gte, ilike, inArray, lte, ne, or, sql, type SQL } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 import { db, schema as s } from "@/db";
+import type { SavedFilters } from "@/db/schema";
 import { NEW_DAYS, type Purpose, type Sort } from "@/lib/catalog";
 
 /* ============ Tipos ============ */
@@ -44,6 +45,8 @@ export type SearchFilters = {
   amenities?: string[];
   launch?: boolean;
   brokerId?: string;
+  publishedAfter?: Date; // alertas: só o que entrou no ar depois da última visita/alerta
+  ids?: string[];
   sort?: Sort;
   page?: number;
   perPage?: number;
@@ -177,6 +180,8 @@ function buildWhere(f: SearchFilters, regionIds: number[] | null, opts: { skipTy
   if (f.areaMin) w.push(gte(s.properties.usefulArea, f.areaMin));
   if (f.launch) w.push(eq(s.properties.isLaunch, true));
   if (f.brokerId) w.push(eq(s.properties.brokerId, f.brokerId));
+  if (f.publishedAfter) w.push(gt(s.properties.publishedAt, f.publishedAfter));
+  if (f.ids) w.push(f.ids.length ? inArray(s.properties.id, f.ids) : sql`false`);
   if (f.q) {
     const q = f.q.trim();
     const code = q.replace(/^(#|af-)/i, "");
@@ -241,6 +246,64 @@ export async function searchProperties(f: SearchFilters) {
     typeCounts: Object.fromEntries(typeFacets.map((t) => [t.type, t.n])) as Record<string, number>,
     regionName,
   };
+}
+
+/* ============ Buscas salvas e favoritos (fase 6) ============ */
+/** Filtros guardados (nomes da URL) → filtros da consulta. */
+export function savedToQuery(f: SavedFilters): SearchFilters {
+  return {
+    purpose: f.purpose,
+    types: f.types,
+    regionSlug: f.region,
+    q: f.q,
+    priceMin: f.min,
+    priceMax: f.max,
+    bedrooms: f.quartos,
+    parking: f.vagas,
+    areaMin: f.area,
+    amenities: f.comod,
+    launch: f.launch,
+  };
+}
+
+async function whereFor(f: SearchFilters) {
+  const regionIds = f.regionSlug ? (await regionIdsForSlug(f.regionSlug)).map((r) => r.id) : null;
+  return buildWhere(f, regionIds);
+}
+
+export async function countMatching(f: SearchFilters) {
+  const [{ total }] = await db.select({ total: count() }).from(s.properties).where(await whereFor(f));
+  return total;
+}
+
+/** Imóveis publicados que atendem aos filtros, mais recentes primeiro. */
+export async function findMatching(f: SearchFilters, limit = 6) {
+  const rows = await db
+    .select(cardColumns)
+    .from(s.properties)
+    .innerJoin(s.brokers, eq(s.brokers.id, s.properties.brokerId))
+    .where(await whereFor(f))
+    .orderBy(desc(s.properties.publishedAt))
+    .limit(limit);
+  return toCards(rows);
+}
+
+/** Favoritos do usuário (inclui anúncios que saíram do ar, marcados como indisponíveis). */
+export async function getFavoriteCards(userId: string) {
+  const rows = await db
+    .select({ ...cardColumns, status: s.properties.status, favoritedAt: s.favorites.createdAt })
+    .from(s.favorites)
+    .innerJoin(s.properties, eq(s.properties.id, s.favorites.propertyId))
+    .innerJoin(s.brokers, eq(s.brokers.id, s.properties.brokerId))
+    .where(eq(s.favorites.userId, userId))
+    .orderBy(desc(s.favorites.createdAt));
+  const cards = await toCards(rows);
+  return cards.map((c, i) => ({ ...c, available: rows[i]!.status === "publicado" }));
+}
+
+export async function getFavoriteIds(userId: string) {
+  const rows = await db.select({ id: s.favorites.propertyId }).from(s.favorites).where(eq(s.favorites.userId, userId));
+  return new Set(rows.map((r) => r.id));
 }
 
 export async function getAmenityOptions() {

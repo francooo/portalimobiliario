@@ -1,5 +1,10 @@
 import Link from "next/link";
-import { LayoutGrid, List, MapPin, SearchX, X } from "lucide-react";
+import { Bell, LayoutGrid, List, MapPin, SearchX, X } from "lucide-react";
+import { StateForm, SubmitButton } from "@/components/account/form-kit";
+import { Modal } from "@/components/broker/modal";
+import { Field, Input, Select } from "@/components/ui/form";
+import { describeFilters, FREQUENCIES, suggestName, toSaved } from "@/lib/saved-search";
+import { saveSearchAction } from "@/server/account-actions";
 import { Breadcrumb, EmptyState, Pagination } from "@/components/ui/misc";
 import { ButtonLink } from "@/components/ui/button";
 import { PROPERTY_TYPES, typeLabel } from "@/lib/catalog";
@@ -44,6 +49,7 @@ export async function SearchResults({ filters, basePath }: { filters: UrlFilters
   ]);
 
   const title = buildTitle(filters, result.regionName);
+  const saved = toSaved(filters, result.regionName);
   const amenityLabel = (slug: string) => amenities.find((a) => a.slug === slug)?.label ?? slug;
 
   // chips removíveis dos filtros aplicados
@@ -84,6 +90,30 @@ export async function SearchResults({ filters, basePath }: { filters: UrlFilters
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
+            <Modal trigger={<><Bell className="size-4" /> Salvar busca</>} title="Salvar busca e receber alertas" triggerVariant="secondary">
+              <StateForm action={saveSearchAction} className="space-y-4">
+                <input type="hidden" name="filters" value={JSON.stringify(saved)} />
+                <p className="text-sm text-muted">{describeFilters(saved).join(" · ")}</p>
+                <Field label="Nome da busca" htmlFor="save-name">
+                  <Input id="save-name" name="name" defaultValue={suggestName(saved)} required minLength={3} maxLength={80} />
+                </Field>
+                <Field label="Quando avisar sobre imóveis novos" htmlFor="save-frequency">
+                  <Select id="save-frequency" name="frequency" defaultValue="imediata">
+                    {FREQUENCIES.map((f) => (
+                      <option key={f.value} value={f.value}>
+                        {f.label}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+                <div className="flex flex-wrap items-center gap-3">
+                  <SubmitButton>Salvar busca</SubmitButton>
+                  <Link href="/minha-conta/buscas-salvas" className="text-sm font-semibold text-amber-dark hover:underline">
+                    Ver minhas buscas
+                  </Link>
+                </div>
+              </StateForm>
+            </Modal>
             <SortSelect filters={filters} basePath={basePath} />
             <div className="flex rounded-lg border border-line bg-white p-1" role="group" aria-label="Visualização">
               {([["grade", LayoutGrid, "Grade"], ["lista", List, "Lista"]] as const).map(([v, Icon, label]) => (

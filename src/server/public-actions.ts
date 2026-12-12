@@ -152,9 +152,11 @@ export async function toggleFavoriteAction(propertyId: string): Promise<{ favori
   const [exists] = await db.select().from(s.favorites).where(where).limit(1);
   if (exists) {
     await db.delete(s.favorites).where(where);
+    revalidatePath("/minha-conta", "layout");
     return { favorited: false };
   }
   await db.insert(s.favorites).values({ userId, propertyId }).onConflictDoNothing();
+  revalidatePath("/minha-conta", "layout");
   return { favorited: true };
 }
 

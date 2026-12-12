@@ -4,29 +4,13 @@ import { and, asc, eq, inArray, isNull, max } from "drizzle-orm";
 import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import { db, schema as s } from "@/db";
-import { emailLayout, escapeHtml, sendEmail, siteUrl } from "@/lib/email";
 import { requireAdmin } from "@/lib/session";
 import type { BrokerActionState } from "@/server/broker-actions";
+import { notify } from "@/server/notify";
+import { alertsForProperty } from "@/server/alerts";
+import { after } from "next/server";
 
 const refreshAdmin = () => revalidatePath("/admin", "layout");
-
-/** Notificação no portal + e-mail (se o usuário não desligou e-mails). */
-async function notify(userId: string, title: string, body: string, href: string) {
-  await db.insert(s.notifications).values({ userId, title, body, href });
-  const [u] = await db
-    .select({ email: s.users.email, pref: s.notificationPrefs.email })
-    .from(s.users)
-    .leftJoin(s.notificationPrefs, eq(s.notificationPrefs.userId, s.users.id))
-    .where(eq(s.users.id, userId))
-    .limit(1);
-  if (u && u.pref !== false) {
-    await sendEmail({
-      to: u.email,
-      subject: `${title} — AF Soluções Imobiliárias`,
-      html: emailLayout(escapeHtml(title), `<p style="white-space:pre-wrap">${escapeHtml(body)}</p><p><a href="${siteUrl(href)}">Abrir no painel</a></p>`),
-    });
-  }
-}
 
 /* ================= Tela 10 — Moderação ================= */
 const modSchema = z.object({
@@ -100,6 +84,8 @@ export async function moderateAction(_: BrokerActionState, form: FormData): Prom
     suspender: ["Anúncio suspenso", `${label} foi suspenso e saiu do ar.\nMotivo: ${reason}`],
   }[op];
   await notify(row.b.userId, msg[0]!, msg[1]!, `/painel/anuncios/${id}`);
+  // primeira publicação: avisa quem tem busca salva com alerta imediato
+  if (op === "aprovar" && !row.p.publishedAt) after(() => alertsForProperty(id).catch((e) => console.error("[alertas]", e)));
 
   updateTag("properties");
   revalidatePath("/painel", "layout");

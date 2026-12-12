@@ -2,15 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { after } from "next/server";
-import { ArrowRight, Bath, BedDouble, Car, CheckCircle2, Info, MapPin, Ruler } from "lucide-react";
+import { ArrowRight, Bath, BedDouble, Car, CheckCircle2, Info, KeyRound, MapPin, Ruler } from "lucide-react";
 import { Suspense } from "react";
 import { ContactCard } from "@/components/portal/contact-card";
 import { ReportDialog } from "@/components/portal/report-dialog";
+import { startApplicationAction } from "@/server/rental-actions";
 import { DetailTabs } from "@/components/portal/detail-tabs";
 import { Gallery } from "@/components/portal/gallery";
 import { MapEmbed } from "@/components/portal/map-embed";
 import { PropertyMiniCard } from "@/components/portal/property-card";
-import { ButtonLink } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Breadcrumb } from "@/components/ui/misc";
 import { parseCodeFromSlug, PROPERTY_TYPES, typePlural } from "@/lib/catalog";
 import { getSessionUser } from "@/lib/session";
@@ -224,6 +225,18 @@ async function PropertyDetail({ params }: PageProps<"/imovel/[slug]">) {
                 }}
               />
             </Suspense>
+          )}
+          {!unavailable && p.purpose === "aluguel" && (
+            <div className="card p-6">
+              <h2 className="text-lg font-bold">Quer alugar este imóvel?</h2>
+              <p className="mt-1 text-sm text-muted">Envie seus dados, documentos e proposta em um só lugar. Você acompanha a análise pela sua conta.</p>
+              <form action={startApplicationAction} className="mt-4">
+                <input type="hidden" name="propertyId" value={p.id} />
+                <Button type="submit" variant="dark" block>
+                  <KeyRound className="size-4" /> Quero alugar
+                </Button>
+              </form>
+            </div>
           )}
           {!unavailable && <ReportDialog propertyId={p.id} />}
           {regions.length > 0 && (

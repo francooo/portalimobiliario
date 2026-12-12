@@ -15,6 +15,13 @@
       "when": 1797027452048,
       "tag": "0001_midia_no_banco",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797038639430,
+      "tag": "0002_minha_conta",
+      "breakpoints": true
     }
   ]
 }
