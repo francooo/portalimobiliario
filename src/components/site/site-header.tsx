@@ -9,6 +9,7 @@ export const PUBLIC_NAV = [
   { href: "/alugar", label: "Alugar" },
   { href: "/lancamentos", label: "Lançamentos" },
   { href: "/vitrines", label: "Vitrines" },
+  { href: "/proprietarios/avaliar-imovel", label: "Para proprietários" },
 ];
 
 /**

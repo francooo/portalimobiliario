@@ -230,7 +230,7 @@ async function main() {
 
   // Planejador de custos: valores de EXEMPLO, não validados (validated_at null).
   await db.insert(s.costRules).values({
-    city: "São Paulo", uf: "SP", itbiPct: 3, registryPct: 0.8, deedPct: 1,
+    city: "São Paulo", uf: "SP", itbiPct: 3, registryPct: 0.8, deedPct: 1, certificatesFee: 3500, bankFee: 3000,
     source: "Exemplo para desenvolvimento — substituir pela tabela validada pela AF",
   });
 

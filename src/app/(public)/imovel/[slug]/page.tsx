@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { after } from "next/server";
-import { ArrowRight, Bath, BedDouble, Car, CheckCircle2, Info, KeyRound, MapPin, Ruler } from "lucide-react";
+import { ArrowRight, Bath, BedDouble, Calculator, Car, CheckCircle2, Info, KeyRound, MapPin, Ruler } from "lucide-react";
 import { Suspense } from "react";
 import { ContactCard } from "@/components/portal/contact-card";
 import { ReportDialog } from "@/components/portal/report-dialog";
@@ -237,6 +237,21 @@ async function PropertyDetail({ params }: PageProps<"/imovel/[slug]">) {
                 </Button>
               </form>
             </div>
+          )}
+          {!unavailable && p.purpose === "venda" && (
+            <Link
+              href={`/comprar/planejador-de-custos?valor=${p.price}&cidade=${encodeURIComponent(`${p.city}-${p.uf}`)}`}
+              className="card flex items-center gap-4 p-5 hover:border-amber"
+            >
+              <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-cream text-amber-dark">
+                <Calculator className="size-5" />
+              </span>
+              <span className="min-w-0">
+                <span className="block font-semibold">Quanto custa comprar este imóvel?</span>
+                <span className="block text-sm text-muted">Estime ITBI, escritura e registro.</span>
+              </span>
+              <ArrowRight className="ml-auto size-5 shrink-0 text-muted" />
+            </Link>
           )}
           {!unavailable && <ReportDialog propertyId={p.id} />}
           {regions.length > 0 && (

@@ -543,9 +543,12 @@ export const costRules = pgTable("cost_rules", {
   itbiPct: real("itbi_pct").notNull(),
   registryPct: real("registry_pct").notNull(), // estimativa de registro em % do valor
   deedPct: real("deed_pct").notNull(), // escritura
+  certificatesFee: numeric("certificates_fee", { precision: 12, scale: 2, mode: "number" }).notNull().default(0), // certidões e despachante (R$)
+  bankFee: numeric("bank_fee", { precision: 12, scale: 2, mode: "number" }).notNull().default(0), // avaliação/tarifas do banco quando financiado (R$)
   source: text("source"),
   validatedAt: date("validated_at", { mode: "string" }), // null = não validado pela AF
-});
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
+}, (t) => [uniqueIndex("cost_rules_city_uq").on(t.city, t.uf)]);
 
 export const ownerEstimates = pgTable("owner_estimates", {
   id: uuid("id").primaryKey().defaultRandom(),

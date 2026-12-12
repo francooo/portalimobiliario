@@ -16,7 +16,7 @@ import { LEAD_FILTERS, getInbox, getLeadKpis, getLeadThread, type LeadFilter } f
 
 export const metadata = { title: "Leads e mensagens" };
 
-const SOURCE: Record<string, string> = { formulario_anuncio: "formulário do anúncio", agendamento: "pedido de visita", manual: "cadastro manual" };
+const SOURCE: Record<string, string> = { formulario_anuncio: "formulário do anúncio", agendamento: "pedido de visita", manual: "cadastro manual", estimativa_proprietario: "estimativa para proprietário" };
 
 export default async function Page({ searchParams }: PageProps<"/painel/leads">) {
   const { broker } = await requireBroker();
