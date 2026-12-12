@@ -48,7 +48,7 @@ export const ADMIN_NAV: NavItem[] = [
   { href: "/admin/corretores", label: "Corretores", icon: Users, badgeKey: "brokers" },
   { href: "/admin/destaques", label: "Destaques da semana", icon: Store },
   { href: "/admin/regioes", label: "Regiões", icon: MapPin },
-  { href: "/admin/denuncias", label: "Denúncias", icon: Flag },
+  { href: "/admin/denuncias", label: "Denúncias", icon: Flag, badgeKey: "reports" },
   { href: "/admin/financeiro", label: "Financeiro", icon: CircleDollarSign },
   { href: "/admin/relatorios", label: "Relatórios", icon: BarChart3 },
   { href: "/admin/configuracoes", label: "Configurações", icon: Settings },
@@ -89,7 +89,7 @@ export function SidebarView({ variant, badges = {}, footer, pathname = "" }: Sid
       <div className="px-5 pt-6 pb-4">
         <Logo dark={dark} stacked href={variant === "admin" ? "/admin" : variant === "broker" ? "/painel" : "/"} />
         {dark && (
-          <span className="mt-3 inline-block rounded-md bg-amber px-2 py-0.5 text-xs font-bold text-ink">Admin</span>
+          <span className="mt-3 block w-fit rounded-md bg-amber px-2 py-0.5 text-xs font-bold text-ink">Admin</span>
         )}
       </div>
       {label && <p className="px-5 pt-2 pb-2 text-[11px] font-bold tracking-[0.12em] text-muted uppercase">{label}</p>}

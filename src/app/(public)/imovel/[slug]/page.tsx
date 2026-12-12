@@ -5,6 +5,7 @@ import { after } from "next/server";
 import { ArrowRight, Bath, BedDouble, Car, CheckCircle2, Info, MapPin, Ruler } from "lucide-react";
 import { Suspense } from "react";
 import { ContactCard } from "@/components/portal/contact-card";
+import { ReportDialog } from "@/components/portal/report-dialog";
 import { DetailTabs } from "@/components/portal/detail-tabs";
 import { Gallery } from "@/components/portal/gallery";
 import { MapEmbed } from "@/components/portal/map-embed";
@@ -224,6 +225,7 @@ async function PropertyDetail({ params }: PageProps<"/imovel/[slug]">) {
               />
             </Suspense>
           )}
+          {!unavailable && <ReportDialog propertyId={p.id} />}
           {regions.length > 0 && (
             <div className="card p-6">
               <h2 className="text-lg font-bold">Regiões atendidas</h2>

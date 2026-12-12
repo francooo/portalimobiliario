@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, gt } from "drizzle-orm";
+import { and, eq, gt, isNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { auth } from "@/auth";
@@ -156,4 +156,36 @@ export async function toggleFavoriteAction(propertyId: string): Promise<{ favori
   }
   await db.insert(s.favorites).values({ userId, propertyId }).onConflictDoNothing();
   return { favorited: true };
+}
+
+/* Denúncia de anúncio (alimenta a aba "Denúncias" da moderação) */
+const REPORT_REASONS = ["Imóvel já vendido ou alugado", "Preço ou dados incorretos", "Fotos que não são do imóvel", "Possível golpe", "Conteúdo impróprio", "Outro"] as const;
+const reportSchema = z.object({
+  propertyId: z.string().uuid(),
+  reason: z.enum(REPORT_REASONS, { message: "Escolha um motivo" }),
+  details: z.string().trim().max(500).default(""),
+  email: z.preprocess((v) => (v === "" ? undefined : v), z.string().trim().toLowerCase().email("E-mail inválido").optional()),
+});
+
+export async function reportPropertyAction(_: ActionState, form: FormData): Promise<ActionState> {
+  const parsed = reportSchema.safeParse(Object.fromEntries(form));
+  if (!parsed.success) return { error: "Revise os campos.", fieldErrors: parsed.error.flatten().fieldErrors };
+  const d = parsed.data;
+  const prop = await loadProperty(d.propertyId);
+  if (!prop) return { error: "Este anúncio não está mais disponível." };
+
+  // Limite simples contra abuso: até 20 denúncias abertas por anúncio; 1 por e-mail
+  const open = await db
+    .select({ email: s.reports.reporterEmail })
+    .from(s.reports)
+    .where(and(eq(s.reports.propertyId, prop.id), isNull(s.reports.resolvedAt)));
+  if (open.length >= 20 || (d.email && open.some((r) => r.email === d.email))) return { ok: true };
+
+  await db.insert(s.reports).values({
+    propertyId: prop.id,
+    reporterEmail: d.email ?? null,
+    reason: d.details ? `${d.reason}: ${d.details}` : d.reason,
+  });
+  revalidatePath("/admin", "layout");
+  return { ok: true };
 }
