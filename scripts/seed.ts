@@ -12,6 +12,11 @@ import { drizzle } from "drizzle-orm/neon-http";
 import * as s from "../src/db/schema";
 
 const url = process.env.DATABASE_URL;
+// O seed cria contas DEMO com senha compartilhada: nunca rodar contra produção sem querer.
+if ((process.env.VERCEL_ENV === "production" || process.env.NODE_ENV === "production") && process.env.ALLOW_SEED !== "1") {
+  throw new Error("Seed bloqueado em produção. Use ALLOW_SEED=1 só se tiver certeza.");
+}
+
 const password = process.env.SEED_PASSWORD;
 if (!url) throw new Error("DATABASE_URL não definida");
 if (!password || password.length < 8) throw new Error("Defina SEED_PASSWORD (mín. 8 caracteres) no .env.local");

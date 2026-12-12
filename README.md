@@ -1,6 +1,20 @@
-# AF Soluções Imobiliárias — pacote de design
+# AF Soluções Imobiliárias — portal imobiliário
 
-Este pacote reúne as 16 telas estáticas do portal AF, o documento do design system, a pesquisa de funcionalidades e os recursos visuais associados. Não inclui aplicação funcional nem código de produto.
+Portal com as 16 telas do design: portal público, back office do corretor, área do administrador e área do cliente.
+Stack: Next.js 16 (App Router), Drizzle ORM, Postgres no Neon (dados e arquivos), Auth.js (e-mail e senha), Vercel.
+
+## Rodar localmente
+
+1. `npm install`
+2. Copie `.env.example` para `.env.local` e preencha (nunca versione esse arquivo).
+3. `npm run db:migrate` aplica o schema no Neon; `npm run db:seed` cria dados de demonstração (bloqueado em produção).
+4. `npm run dev`
+
+Deploy na Vercel: veja [DEPLOY.md](DEPLOY.md).
+
+## Pacote de design
+
+O repositório também guarda o pacote de design original: telas, design system, pesquisa de funcionalidades e recursos visuais.
 
 ## Conteúdo
 

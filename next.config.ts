@@ -4,10 +4,7 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
-  images: {
-    // fotos de anúncios enviadas ao Vercel Blob
-    remotePatterns: [{ protocol: "https", hostname: "*.public.blob.vercel-storage.com" }],
-  },
+  // fotos ficam no Neon e são servidas por /api/media (mesma origem): sem domínios externos
   turbopack: {
     rules: {
       "*.css": {

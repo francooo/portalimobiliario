@@ -32,7 +32,9 @@ export function escapeHtml(v: string) {
 }
 
 export function siteUrl(path = "") {
-  const base = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  // na Vercel, sem NEXT_PUBLIC_SITE_URL, usa o domínio de produção do projeto
+  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "";
+  const base = process.env.NEXT_PUBLIC_SITE_URL || vercel || "http://localhost:3000";
   return base.replace(/\/$/, "") + path;
 }
 
